@@ -1,3 +1,5 @@
+> Archived early data-analysis project originally developed in a Kaggle/Jupyter workflow.
+
 # README for NYC Taxi Data Analysis
 
 ---
