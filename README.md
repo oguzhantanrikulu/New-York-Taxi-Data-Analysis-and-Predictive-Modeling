@@ -8,9 +8,9 @@
 
 This project provides a comprehensive analysis of the New York City taxi data over the years 2009-2012. It aims to handle various data analysis processes and build data pipelines for the New York Taxi Rides data. The main insights include the average distance traveled, top-performing vendors, monthly ride distributions, and more.
 
-## Main notebook file is [FinalCode_v2.0.ipynb](https://github.com/oguzhantanrikulu/NYtaxi/blob/master/FinalCode_v2.0.ipynb)
+## Main notebook file is [FinalCode_v2.0.ipynb](FinalCode_v2.0.ipynb)
 
-Python source code file is  [FinalCode_v2.0.py](https://github.com/oguzhantanrikulu/NYtaxi/blob/master/FinalCode_v2.0.py)
+Python source code file is  [FinalCode_v2.0(SOURCE-CODE).py](FinalCode_v2.0%28SOURCE-CODE%29.py)
 
 
 ## Table of Contents
