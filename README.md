@@ -1,89 +1,41 @@
-> Archived early data-analysis project originally developed in a Kaggle/Jupyter workflow.
+# Historical NYC Taxi Analysis and Fare-Modelling Notebook
 
-# README for NYC Taxi Data Analysis
+An early Kaggle/Jupyter project exploring NYC taxi sample data labelled 2009–2012, with data joins, descriptive analysis, maps and an exploratory linear fare model. The archive is retained for historical continuity; known analytical and validation errors are documented below.
 
----
+[Original notebook](FinalCode_v2.0.ipynb) · [Original Python export](FinalCode_v2.0%28SOURCE-CODE%29.py) · [3 December 2026 audit](AUDIT.md)
 
-## Overview
+## Contents and evidence
 
-This project provides a comprehensive analysis of the New York City taxi data over the years 2009-2012. It aims to handle various data analysis processes and build data pipelines for the New York Taxi Rides data. The main insights include the average distance traveled, top-performing vendors, monthly ride distributions, and more.
+The saved notebook has 186 cells, including 94 code cells. It loads annual sample JSON files plus vendor/payment CSV lookups, analyses distance, vendor amounts, cash payments and tips, plots pickup/drop-off coordinates, and fits a linear regression for fare plus tolls from coordinate-derived features.
 
-## Main notebook file is [FinalCode_v2.0.ipynb](https://github.com/oguzhantanrikulu/NYtaxi/blob/master/FinalCode_v2.0.ipynb)
+Notebook metadata records **Python 3.6.4**. The old README's “minimum Python 2.6” requirement was incorrect. Neither that metadata nor the preserved source establishes a current, fully reproducible environment. No new taxi-data run or model-performance claim is made in this maintenance pass.
 
-Python source code file is  [FinalCode_v2.0.py](https://github.com/oguzhantanrikulu/NYtaxi/blob/master/FinalCode_v2.0.py)
+## Known limitations of the historical analysis
 
+- Sections described as average weekend trip **time** actually take the mean of `trip_distance`; those values are distances, not durations.
+- The day/night condition `(hour <= 18) OR (hour >= 6)` includes every valid hour. The corresponding variable names and plot labels are inconsistent. The historical figure does not prove that there are fewer rides at night.
+- Target-inclusive z-score filtering is applied to the full dataset before the train/test split. The held-out sample therefore influences preprocessing and selection, and filtering also depends on fare/tolls values.
+- `cross_val_score(r, X_test, y_test, cv=3)` refits models within the nominal test partition. It is not independent validation of the model already trained on `X_train`.
+- Coordinate differences are exploratory features, not a validated road-distance or routing model. Reported associations and predictions should not be treated as production fare estimates.
 
-## Table of Contents
-1. [Data Loading](#data-loading)
-2. [Data Preparation](#data-preparation)
-3. [Questions and Answers](#questions-and-answers)
-4. [Bonus Insights](#bonus-insights)
-5. [Assumptions and Validations](#assumptions-and-validations)
-6. [Prerequisites](#prerequisites)
-7. [Installing Data](#installing-data)
+The original notebook and Python export have not been silently repaired or re-executed. [AUDIT.md](AUDIT.md) identifies the relevant code and a defensible reconstruction path.
 
-## Data Loading
+## Small, separately dated correction
 
-The primary datasets for this analysis are:
-1. NYC Taxi trip data for the years 2009 to 2012.
-2. Vendor lookup data.
-3. Payment lookup data.
+`reconstruction/time_of_day.py` is a **historical reconstruction dated 2026-12-03**, not code claimed to have existed during the original project. It defines day as **06:00 inclusive to 18:00 exclusive**, night as the complement, rejects invalid hours, and counts each valid input exactly once. Callers must provide hours in the intended local timezone. This is a chosen analysis convention, not an astronomical daylight calculation.
 
-The trip data is loaded from JSON files, while the vendor and payment lookup data are loaded from CSV files.
+Run the four standard-library tests from the repository root with Python 3.9 or newer; CI uses Python 3.12:
 
-## Data Preparation
-
-The main steps in the data preparation phase include:
-
-1. Merging the datasets from various years into a single DataFrame.
-2. Displaying the shape, columns, and data types of the combined dataset.
-3. Merging the main dataset with the payment and vendor lookup data using appropriate keys.
-4. Converting specific columns to appropriate data types for easier analysis.
-
-## Questions and Answers
-
-The following questions were posed and subsequently answered:
-
-1. What is the average distance traveled by trips with a maximum of 2 passengers?
-2. Which are the three biggest vendors based on the total amount of money raised?
-3. Distribution of rides paid with cash on a monthly basis over the years.
-4. Time series chart showing the number of tips each day for the last 3 months of 2012.
-
-## Bonus Insights
-
-1. Average trip time on Saturdays and Sundays.
-2. Analysis to find and prove seasonality in the data.
-3. Latitude and longitude map views of pickups and drop-offs in the year 2010.
-
-## Assumptions and Validations
-
-A primary assumption was validated through analysis:
-
-- There are fewer rides at night than during the day. This assumption was proven correct with the help of a visual graph showing the number of rides during the day vs. during the night.
-
-## Prerequisites
-
-1. Python (minimum version 2.6).
-2. Environment: Jupyter Notebook.
-3. Libraries: pandas, numpy, matplotlib, seaborn, datetime, scipy.stats, sklearn.
-4. Data and image of the New York map.
-
-## Installing Data
-
-The data can be downloaded from the following Kaggle link: [DATA from Kaggle (including map image)](https://www.kaggle.com/oguzhantanrikulu/nytaxi/download)
-
-Please ensure you update the file paths to reflect the location of your data. For instance, the paths in the following code need to be adjusted:
-
-```python
-df1 = pd.read_json("../input/nytaxi/data-sample_data-nyctaxi-trips-2009-json_corrigido.json", lines=True)
-...
-df_p = pd.read_csv("../input/nytaxi/data-payment_lookup-csv.csv", skiprows = 1)
-nymap = plt.imread("../input/nytaxi/MapNY.jpg")
+```bash
+python -m unittest discover -s tests -v
 ```
 
-**Additional Resources:**
-- [KAGGLE PAGE OF THE NOTEBOOK](https://www.kaggle.com/oguzhantanrikulu/notebook81c11a26b9)
+The tests cover the 06:00/18:00 boundaries, exhaustive disjoint partition of all 24 hours, count preservation and invalid inputs. They use synthetic hours and do not recompute historical ride counts or establish whether day or night has more rides.
 
-**Author:** Oğuzhan Tanrıkulu
+## Data and reproduction
 
----
+Historical inputs are referenced under `../input/nytaxi/`, including annual sample trip JSON files, lookup CSVs and `MapNY.jpg`. They are not bundled here. The original [Kaggle dataset reference](https://www.kaggle.com/oguzhantanrikulu/nytaxi) and [notebook reference](https://www.kaggle.com/oguzhantanrikulu/notebook81c11a26b9) are provenance leads; current availability, exact snapshot and data-use terms still need verification.
+
+A complete rerun requires recovery of those files, their schemas/hashes, the dependency environment and execution order. Do not substitute an arbitrary modern NYC dataset and call its results a reproduction of this notebook. No repository-wide code license has been established; verify code and dataset rights separately.
+
+Keep this project as supporting historical evidence of EDA and early regression work. Correcting the whole modelling study is lower priority than the current research and applied-AI portfolio.
